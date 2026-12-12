@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GlowBook | Bookings</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+:root{--glow-primary:#631F1B;--glow-accent:#626B48;--glow-secondary:#C5B8AE;--glow-background:#F9F7F4;--glow-text:#252525}
+*{box-sizing:border-box} body{margin:0;background:var(--glow-background);color:var(--glow-text);font:16px Inter,sans-serif;min-height:100vh;display:flex;flex-direction:column} .container{width:min(1120px,100%);margin:auto;padding:0 24px} header{background:white;border-bottom:1px solid #E8E0DA} header .container{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding-block:18px} .brand,.footer-brand{font:700 32px 'Cormorant Garamond',serif;color:var(--glow-primary);text-decoration:none} nav{display:flex;gap:20px;flex-wrap:wrap} nav a{color:var(--glow-text);text-decoration:none} nav a:hover{color:var(--glow-primary)} main.container{flex:1;padding-block:28px} h1,h2{font-family:'Cormorant Garamond',serif;color:var(--glow-primary)} h1{font-size:42px;margin:0 0 8px} h2{font-size:28px;margin:0 0 18px} section{background:white;padding:24px;margin:20px 0;border:1px solid #E8E0DA;border-radius:8px;overflow-x:auto} input,select,button{font:inherit;padding:10px 12px;margin:5px;border:1px solid var(--glow-secondary);border-radius:8px;max-width:100%} button{background:var(--glow-primary);color:white;cursor:pointer;border-color:var(--glow-primary)} button:hover{background:#481613} button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--glow-accent);outline-offset:2px} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#F9F7F4;padding:16px;border-radius:8px} table{width:100%;border-collapse:collapse} td,th{text-align:start;padding:12px;border-bottom:1px solid #E8E0DA} th{background:#F9F7F4;color:var(--glow-primary)} small{color:#626B48} footer{background:#EEE7E0;border-top:1px solid #E8E0DA;padding:24px 0} footer .container{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap} footer p{margin:8px 0} @media(max-width:600px){.container{padding-inline:14px}section{padding:14px}h1{font-size:34px}}
+</style>
+</head>
+<body>
+<header>
+<div class="container">
+<a class="brand" href="/bookings-demo.html">GlowBook</a>
+<nav aria-label="Main navigation">
+<a href="#services-section">Services</a>
+<a href="#appointments-section">Appointments</a>
+</nav>
+</div>
+</header>
+<main class="container">
+<h1>Appointments &amp; Services</h1>
+<p>Beauty Salon • Bookings Microservice • Phase 2</p>
+<small>Local demonstration using simulated Users API identities.</small>
+<section>
+<label>Demo role <select id="role">
+<option>customer</option>
+<option>admin</option>
+<option>beautician</option>
+<option>customer2</option>
+</select>
+</label>
+<button onclick="refresh()">Refresh</button>
+</section>
+<section id="services-section">
+<h2>Salon services</h2>
+<div id="catalog">
+</div>
+<div id="manage">
+<input id="sid" type="number" placeholder="ID for edit/delete">
+<input id="name" placeholder="Service name">
+<input id="price" type="number" placeholder="Price SAR">
+<input id="duration" type="number" placeholder="Minutes">
+<button onclick="saveService(false)">Add</button>
+<button onclick="saveService(true)">Edit</button>
+<button onclick="act('DELETE','services/'+val('sid'))">Deactivate</button>
+</div>
+</section>
+<section id="bookform">
+<h2>Book an appointment</h2>
+<label>Service <select id="service">
+</select>
+</label>
+<label>Beautician <input id="beautician" type="number" value="3" min="1">
+</label>
+<input id="date" type="date">
+<button onclick="slots()">Check availability</button>
+<select id="slot">
+</select>
+<button onclick="act('POST','bookings',{service_id:+val('service'),beautician_id:+val('beautician'),start_time:val('slot')})">Confirm booking</button>
+</section>
+<section id="appointments-section">
+<h2>Appointments</h2>
+<div id="bookings">
+</div>
+</section>
+<section>
+<h2>API response</h2>
+<pre id="out">Ready</pre>
+</section><script>
+const el=id=>document.getElementById(id),val=id=>el(id).value;let tomorrow=new Date(Date.now()+86400000);el('date').value=tomorrow.toISOString().slice(0,10);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));async function api(method,path,data){let r=await fetch('/api/'+path,{method,headers:{Accept:'application/json','Content-Type':'application/json',Authorization:'Bearer demo-'+val('role')},body:data===undefined?undefined:JSON.stringify(data)});let raw=await r.text(),j;try{j=JSON.parse(raw)}catch{j=raw}el('out').textContent=method+' /api/'+path+' — HTTP '+r.status+'\n'+JSON.stringify(!r.ok && j && typeof j==='object' ? {message:j.message,errors:j.errors} : j,null,2);if(!r.ok)throw Error('HTTP '+r.status);return j}async function refresh(){el('manage').hidden=val('role')!=='admin';el('bookform').hidden=!val('role').startsWith('customer');try{let s=await api('GET','services');el('catalog').innerHTML='<table><tr><th>ID</th><th>Name</th><th>Price</th><th>Minutes</th></tr>'+s.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.name)}${x.is_active?'':' (inactive)'}</td><td>${esc(x.price)}</td><td>${esc(x.duration_minutes)}</td></tr>`).join('')+'</table>';el('service').innerHTML=s.filter(x=>x.is_active).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');let b=await api('GET','bookings');el('bookings').innerHTML='<table><tr><th>ID</th><th>Service</th><th>Start</th><th>Status</th><th>Action</th></tr>'+b.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.service?.name)}</td><td>${esc(x.start_time)}</td><td>${esc(x.status)}</td><td>${['confirmed','pending'].includes(x.status)?(val('role')==='beautician'?'':`<button onclick="act('PATCH','bookings/${Number(x.id)}/cancel')">Cancel</button>`)+( ['admin','beautician'].includes(val('role'))?`<button onclick="act('PATCH','bookings/${Number(x.id)}/complete')">Complete</button>`:''):''}</td></tr>`).join('')+'</table>'}catch(e){}}async function act(m,p,d){try{await api(m,p,d);let result=el('out').textContent;await refresh();el('out').textContent=result}catch(e){}}async function slots(){try{let s=await api('GET','availability?'+new URLSearchParams({service_id:val('service'),beautician_id:val('beautician'),date:val('date')}));el('slot').innerHTML=s.slots.map(x=>`<option>${esc(x)}</option>`).join('')}catch(e){el('slot').innerHTML=''}}function saveService(edit){act(edit?'PATCH':'POST','services'+(edit?'/'+val('sid'):''),{name:val('name'),price:+val('price'),duration_minutes:+val('duration')})}el('role').onchange=refresh;refresh();</script>
+</main>
+<footer><div class="container"><div><div class="footer-brand">GlowBook</div><p>Your beauty, your time, your GlowBook.</p></div><p>&copy; <span id="year"></span> GlowBook. All rights reserved.</p></div></footer>
+<script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+</body>
+</html>

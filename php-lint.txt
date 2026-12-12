@@ -1,0 +1,11 @@
+No syntax errors detected in ./config/glowbook.php
+No syntax errors detected in ./database/seeders/BookingSeeder.php
+No syntax errors detected in ./database/migrations/2026_12_03_000002_create_bookings_table.php
+No syntax errors detected in ./database/migrations/2026_12_03_000001_create_services_table.php
+No syntax errors detected in ./app/Http/Controllers/ServiceController.php
+No syntax errors detected in ./app/Http/Controllers/BookingController.php
+No syntax errors detected in ./app/Http/Middleware/BookingAuth.php
+No syntax errors detected in ./app/Services/UsersGateway.php
+No syntax errors detected in ./app/Models/Service.php
+No syntax errors detected in ./app/Models/Booking.php
+No syntax errors detected in ./routes/api.php
