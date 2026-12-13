@@ -1,0 +1,18 @@
+GlowBook Bookings integration update
+
+Back up your current glowbook-bookings folder first.
+Copy app, resources and routes from this ZIP into:
+C:\laragon\www\GlowBook_Ready\glowbook-bookings
+Merge folders and replace matching files. Do not replace the whole project.
+Keep your .env and database. Do not run START.bat again (it may overwrite module files).
+From the project folder run:
+php artisan optimize:clear
+php artisan route:list --path=bookings
+
+Test existing demo at http://127.0.0.1:8002/bookings with BOOKINGS_DEMO=true.
+For real integration only, start Users service and set in your existing .env:
+BOOKINGS_DEMO=false
+USERS_API_URL=http://127.0.0.1:8001/api
+Use the actual Users host IP if on separate machines. Run php artisan config:clear and restart the bookings server. Open /bookings, log in using a test account from Users. The old /bookings-demo.html remains demo-only.
+Check customer booking/cancel, beautician assigned bookings and completion after end time, admin add/edit/deactivate, and GET /api/bookings?status=completed using a real bearer token. Verify payment and review requests with their owners. Demo database IDs may not correspond to real Users IDs; use a separate test database or coordinate test records before integration.
+PHP and JavaScript syntax checks passed; full Laravel/MySQL integration has not been run.

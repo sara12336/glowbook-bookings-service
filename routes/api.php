@@ -4,6 +4,8 @@ use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\BookingController;
 use App\Http\Middleware\BookingAuth;
 Route::middleware(BookingAuth::class)->group(function(){
+ Route::get('identity',function(\Illuminate\Http\Request $r){ return response()->json($r->attributes->get('actor')); });
+ Route::get('beauticians',function(\Illuminate\Http\Request $r,\App\Services\UsersGateway $users){ return response()->json($users->beauticians($r->bearerToken())); });
  Route::get('services',[ServiceController::class,'index']);
  Route::post('services',[ServiceController::class,'store']);
  Route::patch('services/{service}',[ServiceController::class,'update']);

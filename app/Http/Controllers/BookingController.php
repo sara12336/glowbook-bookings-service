@@ -10,10 +10,18 @@ class BookingController extends Controller {
  private function scoped(Request $r){
   $a=$r->attributes->get('actor'); $q=Booking::with('service');
   if($a['role']==='customer') $q->where('customer_id',$a['id']);
-  if($a['role']==='beautician') $q->where('beautician_id',$a['id']);
+  if($a['role']==='beautician') {
+   abort_unless(!empty($a['beautician_id']),403,'Beautician profile required');
+   $q->where('beautician_id',$a['beautician_id']);
+  }
   return $q;
  }
- public function index(Request $r){ return $this->scoped($r)->orderBy('start_time')->get(); }
+ public function index(Request $r){
+  $v=$r->validate(['status'=>'sometimes|required|in:pending,confirmed,cancelled,completed']);
+  $q=$this->scoped($r);
+  if(isset($v['status'])) $q->where('status',$v['status']);
+  return $q->orderBy('start_time')->get();
+ }
  public function show(Request $r,$id){ return $this->scoped($r)->findOrFail($id); }
  private function overlaps($id,$start,$end){ return Booking::where('beautician_id',$id)->where('status','!=','cancelled')->where('start_time','<',$end)->where('end_time','>',$start)->exists(); }
  private function within($hours,$start,$end){
