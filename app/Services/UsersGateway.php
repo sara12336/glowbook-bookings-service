@@ -32,7 +32,7 @@ class UsersGateway {
   return $this->get('/beauticians',$token);
  }
  private function get($path,$token){
-  try { $response=Http::acceptJson()->withToken($token)->timeout(5)->get(rtrim(config('glowbook.users_url'),'/').$path); }
+  try { $response=Http::acceptJson()->withToken($token)->timeout(30)->get(rtrim(config('glowbook.users_url'),'/').$path); }
   catch(\Illuminate\Http\Client\ConnectionException $e){ abort(503,'Users service unavailable'); }
   abort_unless($response->successful(),in_array($response->status(),[401,403,404])?$response->status():503,'Users API rejected request');
   return $response->json('data') ?? $response->json();
